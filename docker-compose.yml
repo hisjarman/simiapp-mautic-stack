@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  mautic_db:
+    image: mysql:5.7
+    container_name: mautic_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: StrongPassword123!
+      MYSQL_DATABASE: mautic
+      MYSQL_USER: mautic
+      MYSQL_PASSWORD: StrongPassword123!
+    volumes:
+      - mautic_db_data:/var/lib/mysql
+    networks:
+      - web
+
+  mautic:
+    image: mautic/mautic:latest
+    container_name: mautic
+    restart: unless-stopped
+    environment:
+      - MAUTIC_DB_HOST=mautic_db
+      - MAUTIC_DB_USER=mautic
+      - MAUTIC_DB_PASSWORD=StrongPassword123!
+      - MAUTIC_DB_NAME=mautic
+      - MAUTIC_TRUSTED_PROXIES=0.0.0.0/0
+      - MAUTIC_SITE_URL=https://mautic.buddybuying.simiapp.cloud
+    volumes:
+      - mautic_data:/var/www/html
+    depends_on:
+      - mautic_db
+    networks:
+      - web
+
+volumes:
+  mautic_db_data:
+  mautic_data:
+
+networks:
+  web:
+    external: true
